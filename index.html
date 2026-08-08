@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>商業模式九宮格診斷工具｜企業輔導訪談用</title>
+<meta name="description" content="以 20 題結構化訪談，現場產出商業模式九宮格畫布。">
+<meta name="theme-color" content="#0F1B2D">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0F1B2D;
+  --panel:#16273F;
+  --panel-2:#1D3151;
+  --rule:rgba(140,180,230,.18);
+  --rule-strong:rgba(140,180,230,.38);
+  --chalk:#E8EFF8;
+  --dim:#8FA6C4;
+  --cyan:#5BC8D8;
+  --amber:#E3B23C;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --r:3px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ink);
+  color:var(--chalk);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.7;
+  min-height:100vh;
+  background-image:
+    linear-gradient(var(--rule) 1px,transparent 1px),
+    linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+  background-size:56px 56px;
+  background-position:-1px -1px;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 72px}
+
+/* ---------- header ---------- */
+header.bar{
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  border-bottom:1px solid var(--rule-strong);padding-bottom:12px;margin-bottom:22px;
+}
+.mark{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--cyan);text-transform:uppercase}
+h1{font-size:19px;font-weight:900;letter-spacing:.02em;margin:0}
+.savestate{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.savestate b{color:var(--cyan);font-weight:600}
+
+/* ---------- generic ---------- */
+button{font-family:inherit;font-size:14px;cursor:pointer;border-radius:var(--r)}
+.btn{
+  background:transparent;color:var(--chalk);border:1px solid var(--rule-strong);
+  padding:9px 18px;transition:border-color .15s,background .15s;
+}
+.btn:hover{border-color:var(--cyan);background:rgba(91,200,216,.08)}
+.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn.primary{background:var(--cyan);color:#08131F;border-color:var(--cyan);font-weight:700}
+.btn.primary:hover{background:#7FD9E6}
+.btn.ghost{border-color:transparent;color:var(--dim);padding-left:8px;padding-right:8px}
+.btn.ghost:hover{color:var(--chalk);background:transparent}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+textarea,input[type=text],select{
+  width:100%;background:rgba(8,17,30,.55);color:var(--chalk);
+  border:1px solid var(--rule-strong);border-radius:var(--r);
+  padding:11px 13px;font-family:inherit;font-size:15px;line-height:1.7;
+}
+textarea{min-height:132px;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:38px}
+label.fl{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--dim);margin:0 0 6px;text-transform:uppercase}
+
+/* ---------- intro ---------- */
+.intro{max-width:660px}
+.intro h2{font-size:30px;font-weight:900;line-height:1.35;margin:6px 0 14px;letter-spacing:.01em}
+.intro p{color:var(--dim);margin:0 0 14px}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule-strong);border:1px solid var(--rule-strong);margin:26px 0 28px}
+.specs div{background:var(--ink);padding:13px 15px}
+.specs dt{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);margin:0 0 3px}
+.specs dd{margin:0;font-size:15px;font-weight:700}
+.introbtns{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- layout: survey ---------- */
+.survey{display:grid;grid-template-columns:268px 1fr;gap:28px;align-items:start}
+@media(max-width:840px){.survey{grid-template-columns:1fr;gap:18px}}
+
+.side{position:sticky;top:18px}
+@media(max-width:840px){.side{position:static}}
+.sidehd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.sidehd span{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim)}
+.minimap{width:100%;height:auto;display:block}
+.minicell{cursor:pointer}
+.minicell rect{transition:fill .2s}
+.legend{display:flex;gap:14px;margin-top:9px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
+
+/* ---------- question card ---------- */
+.qmeta{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.qnum{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.1em}
+.qtag{font-family:var(--mono);font-size:10px;letter-spacing:.14em;border:1px solid var(--rule-strong);padding:2px 8px;color:var(--dim)}
+.qtag.key{border-color:var(--amber);color:var(--amber)}
+.progress{flex:1;height:2px;background:var(--rule);min-width:80px}
+.progress i{display:block;height:100%;background:var(--cyan);transition:width .3s}
+h3.qtitle{font-size:22px;font-weight:700;line-height:1.5;margin:0 0 10px}
+.hint{border-left:2px solid var(--amber);padding:2px 0 2px 14px;color:var(--dim);font-size:13.5px;margin:0 0 18px}
+.hint b{color:var(--chalk);font-weight:500}
+.fieldrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:6px}
+.nav{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.nav .spacer{flex:1}
+.kbd{font-family:var(--mono);font-size:10px;color:var(--dim)}
+
+/* ---------- review ---------- */
+.reviewgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:20px 0 24px}
+.rcard{border:1px solid var(--rule-strong);background:rgba(22,39,63,.5);padding:14px}
+.rcard h4{margin:0 0 4px;font-size:15px;font-weight:700}
+.rcard .code{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--cyan)}
+.rcard textarea{min-height:118px;font-size:14px;margin-top:8px}
+.note{border:1px solid var(--rule-strong);border-left:3px solid var(--amber);padding:12px 15px;color:var(--dim);font-size:13.5px;background:rgba(227,178,60,.05)}
+
+/* ---------- canvas out ---------- */
+.canvasbox{border:1px solid var(--rule-strong);background:#0B1524;padding:12px;overflow:auto}
+.canvasbox svg{width:100%;height:auto;display:block;min-width:760px}
+.outbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.step{display:none}
+.step.on{display:block}
+.hd2{display:flex;align-items:baseline;gap:12px;margin:0 0 6px}
+.hd2 h2{font-size:22px;font-weight:900;margin:0}
+.hd2 .mark{margin-bottom:2px}
+.sub{color:var(--dim);margin:0 0 20px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--panel-2);border:1px solid var(--cyan);color:var(--chalk);padding:10px 20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="bar">
+  <span class="mark">企業診斷</span>
+  <h1>商業模式九宮格診斷工具</h1>
+  <span class="savestate" id="saveState"></span>
+</header>
+
+<!-- ============ STEP 0 ============ -->
+<section class="step on" id="step0">
+  <div class="intro">
+    <span class="mark">現場訪談用</span>
+    <h2>用 20 個問題，把一家企業的商業模式畫成一張可交付的畫布。</h2>
+    <p>依序作答，右側九宮格會隨回答逐格點亮。全部完成後可逐格微調文字，確認無誤再輸出畫布。所有資料只留在這台裝置，不會上傳。</p>
+    <div class="specs">
+      <div><dt>題數</dt><dd>20 題</dd></div>
+      <div><dt>預估時間</dt><dd>20–25 分鐘</dd></div>
+      <div><dt>輸出格式</dt><dd>圖檔 · 文件檔</dd></div>
+      <div><dt>草稿</dt><dd>自動保存</dd></div>
+    </div>
+    <div class="introbtns">
+      <button class="btn primary" id="btnStart">開始訪談</button>
+      <button class="btn" id="btnResume" hidden>接續上次草稿</button>
+      <button class="btn ghost" id="btnImport">載入 JSON 檔</button>
+      <input type="file" id="fileIn" accept="application/json" hidden>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STEP 1 ============ -->
+<section class="step" id="step1">
+  <div class="survey">
+    <aside class="side">
+      <div class="sidehd"><span>畫布完成度</span><span id="pctTxt">0%</span></div>
+      <div id="minimap"></div>
+      <div class="legend">
+        <span><i style="background:var(--cyan)"></i>已完成</span>
+        <span><i style="background:rgba(91,200,216,.28)"></i>部分</span>
+        <span><i style="background:transparent;border:1px solid var(--rule-strong)"></i>未填</span>
+      </div>
+    </aside>
+    <main>
+      <div class="qmeta">
+        <span class="qnum" id="qnum">Q01 / 20</span>
+        <span class="qtag" id="qtag">前置定位</span>
+        <span class="progress"><i id="pbar" style="width:5%"></i></span>
+      </div>
+      <h3 class="qtitle" id="qtitle"></h3>
+      <p class="hint" id="qhint"></p>
+      <div id="qbody"></div>
+      <div class="nav">
+        <button class="btn" id="btnPrev">上一題</button>
+        <button class="btn primary" id="btnNext">下一題</button>
+        <button class="btn ghost" id="btnSkip">先跳過</button>
+        <span class="spacer"></span>
+        <span class="kbd">Ctrl + Enter 下一題</span>
+        <button class="btn ghost" id="btnToReview">直接檢視畫布</button>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ============ STEP 2 ============ -->
+<section class="step" id="step2">
+  <div class="hd2"><span class="mark">第二步</span><h2>檢視與修訂九宮格</h2></div>
+  <p class="sub">每一行會成為畫布上的一個要點。請刪去冗詞、保留可驗證的事實；不確定的內容建議標註「（待複核）」。</p>
+  <div class="note" id="gapNote" hidden></div>
+  <div class="reviewgrid" id="reviewGrid"></div>
+  <div class="nav">
+    <button class="btn" id="btnBackQ">回到題目</button>
+    <button class="btn primary" id="btnBuild">產生畫布</button>
+  </div>
+</section>
+
+<!-- ============ STEP 3 ============ -->
+<section class="step" id="step3">
+  <div class="hd2"><span class="mark">第三步</span><h2>商業模式九宮格</h2></div>
+  <p class="sub" id="outSub"></p>
+  <div class="outbar">
+    <button class="btn primary" id="btnPng">下載 PNG</button>
+    <button class="btn" id="btnSvg">下載 SVG</button>
+    <button class="btn" id="btnMd">下載 Markdown</button>
+    <button class="btn" id="btnJson">下載 JSON</button>
+    <span class="spacer" style="flex:1"></span>
+    <button class="btn ghost" id="btnTheme">切換螢幕用深色</button>
+    <button class="btn ghost" id="btnBackR">回去修改</button>
+  </div>
+  <div class="canvasbox" id="canvasBox"></div>
+  <p class="sub" style="margin-top:14px;font-size:12.5px">
+    Business Model Canvas 版面概念由 Alexander Osterwalder 提出，Strategyzer 以創用 CC 授權釋出。對外交付前請確認現行授權條款與姓名標示要求。
+  </p>
+</section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   Storage — 失敗時退回記憶體，確保預覽環境也能運作
+   ========================================================= */
+const KEY='bmc_draft_v1';
+const store=(()=>{ let mem={}; let ok=true;
+  try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); }catch(e){ ok=false; }
+  return {
+    get(k){ try{ return ok?localStorage.getItem(k):(mem[k]??null); }catch(e){ return mem[k]??null; } },
+    set(k,v){ try{ ok?localStorage.setItem(k,v):(mem[k]=v); }catch(e){ mem[k]=v; } },
+    del(k){ try{ ok?localStorage.removeItem(k):(delete mem[k]); }catch(e){ delete mem[k]; } }
+  };
+})();
+
+/* =========================================================
+   區塊定義
+   ========================================================= */
+const BLOCKS=[
+ {id:'KP',ab:'夥伴',name:'關鍵合作夥伴'},
+ {id:'KA',ab:'活動',name:'關鍵活動'},
+ {id:'KR',ab:'資源',name:'關鍵資源'},
+ {id:'VP',ab:'價值',name:'價值主張'},
+ {id:'CR',ab:'關係',name:'客戶關係'},
+ {id:'CH',ab:'通路',name:'通路'},
+ {id:'CS',ab:'客戶',name:'目標客戶'},
+ {id:'CO',ab:'成本',name:'成本結構'},
+ {id:'RE',ab:'收入',name:'收入與好處'}
+];
+const BMAP=Object.fromEntries(BLOCKS.map(b=>[b.id,b]));
+
+/* =========================================================
+   題庫（20 題）— hint 依交易型態分支
+   ========================================================= */
+const Q=[
+{id:'q1',block:null,tag:'案件基本資料',title:'請先填寫案件基本資料。',
+ hint:'企業名稱、訪談日期與輔導顧問姓名會直接印在畫布表頭，作為交付文件的識別資訊。',
+ fields:[
+  {k:'company',label:'企業名稱',kind:'text',ph:'例：○○食品股份有限公司'},
+  {k:'consultant',label:'輔導顧問',kind:'text',ph:'例：張○○'},
+  {k:'date',label:'訪談日期',kind:'date'},
+  {k:'industry',label:'產業別',kind:'select',opts:['金屬機械','電子資通訊','食品製造','紡織成衣','化工材料','批發零售','餐飲住宿','物流運輸','營建工程','農林漁牧','專業技術服務','文化創意','醫療照護','其他']},
+  {k:'size',label:'員工人數',kind:'select',opts:['5 人以下','6–20 人','21–50 人','51–100 人','101–200 人','200 人以上']}
+ ]},
+{id:'q2',block:null,tag:'前置定位',title:'企業目前處於哪個階段？這次診斷要解決什麼？',
+ hint:'「新事業開發」與「既有業務轉型」畫出來的畫布重點完全不同，先講清楚。',
+ fields:[
+  {k:'stage',label:'企業階段',kind:'select',opts:['創業籌備期','初創期（3 年內）','成長擴張期','成熟穩定期','衰退轉型期','接班／二代轉型']},
+  {k:'purpose',label:'本次診斷目的',kind:'select',opts:['新事業／新產品開發','既有商業模式轉型','申請政府補助或計畫','內部經營共識建立','投資評估或募資準備']}
+ ]},
+{id:'q3',block:null,tag:'分支關鍵',key:true,title:'主要的交易型態是哪一種？',
+ hint:'這一題會調整後續客戶、通路、收費三個構面的提問方式，請選擇營收占比最高的型態。',
+ fields:[
+  {k:'deal',label:'交易型態',kind:'select',opts:['B2B 企業對企業','B2C 企業對消費者','B2G 承接政府標案','B2B2C 透過通路商觸及消費者','混合型（兩種以上並重）']}
+ ]},
+{id:'q4',block:null,tag:'前置定位',title:'目前經營上最讓您困擾的課題是什麼？',
+ hint:'請具體到「什麼情況、多久發生一次、造成什麼損失」。這一題會成為後續診斷建議的錨點。',
+ ph:'例：報價要 3 天才出得來，客戶常常等不及就下給同業，一個月大概掉 2–3 個案子。'},
+
+{id:'q5',block:'CS',tag:'客戶區隔',title:'您的主要客戶是誰？請描述 2–3 群。',
+ hintByDeal:{
+  'B2C':'請描述年齡層、生活型態、購買場合。例：週間中午外帶的上班族、週末帶小孩來的家庭客。',
+  'B2G':'請說明主辦機關層級、業務單位，以及實際使用者是誰。',
+  'default':'請說明客戶的產業別、規模，以及「誰決定買、誰實際用、誰付錢」——這三個角色在企業客戶中經常是不同人。'},
+ ph:'一群客戶寫一行，方便後續整理成畫布要點。'},
+{id:'q6',block:'CS',tag:'客戶區隔',title:'上述客群中，營收貢獻最高的是哪一群？成長最快的又是哪一群？',
+ hint:'這兩者若不同，通常就是資源配置該調整的訊號。若有大致比例請一併提供。',
+ ph:'例：營收最高－既有代工客戶約占 70%；成長最快－自有品牌電商，去年成長約 4 成。'},
+
+{id:'q7',block:'VP',tag:'價值主張',title:'在找上您之前，客戶最痛的三個問題是什麼？',
+ hint:'先講痛點、再講解方。若第一時間答不出來，代表價值主張可能建立在自身產品優勢，而非客戶需求上。',
+ ph:'一行一個問題。'},
+{id:'q8',block:'VP',tag:'價值主張',title:'您實際提供哪些產品或服務來解決這些問題？',
+ hint:'請條列可交付的項目，包含附帶的服務（安裝、教育訓練、保固、技術支援等）。',
+ ph:'一行一項。'},
+{id:'q9',block:'VP',tag:'價值主張',title:'客戶其實有別的選擇。為什麼非您不可？',
+ hintByDeal:{
+  'B2G':'替代方案包含：其他投標廠商、機關自行辦理、流標後重新規劃。請說明您的差異化條件。',
+  'default':'替代方案包含三種：找競爭同業、客戶自己做、乾脆不做。請針對這三種分別說明。'},
+ ph:'例：同業做得到但交期要 15 天；客戶自製需投入 200 萬設備；不做則會被下游罰款。'},
+
+{id:'q10',block:'CH',tag:'通路',title:'客戶是怎麼知道您、又是怎麼找上門的？',
+ hintByDeal:{
+  'B2C':'請說明流量與人潮來源：店面地點、外送平台、社群、口碑、廣告投放。若知道占比更好。',
+  'B2G':'請說明案源掌握方式：政府採購網、既有履約實績、機關窗口關係、聯合承攬。',
+  'default':'請說明名單來源：既有客戶轉介、展覽、業務開發、產業公會、網路詢價平台。'},
+ ph:'一行一個管道，若知道大致占比請標註。'},
+{id:'q11',block:'CH',tag:'通路',title:'產品或服務怎麼交到客戶手上？售後又怎麼服務？',
+ hint:'觸達與交付是兩件事，斷點經常發生在交付與售後之間。',
+ ph:'例：自有車隊配送北中部、南部委外物流；售後由業務兼任，無專責窗口。'},
+
+{id:'q12',block:'CR',tag:'顧客關係',title:'您如何維繫客戶？客戶流失時，最常見的原因是什麼？',
+ hint:'流失原因往往是整份診斷中輔導價值最高的一題，請盡量誠實回想具體案例。',
+ ph:'例：老客戶靠老闆個人關係維繫，沒有系統化紀錄；去年流失兩家，都是因為交期延誤。'},
+
+{id:'q13',block:'RE',tag:'收益流',title:'您怎麼收錢？各種收費方式大約占營收多少？',
+ hintByDeal:{
+  'B2G':'請一併說明請款節點（期中／期末／驗收後），以及實際入帳時間。',
+  'default':'常見型態：一次性買斷、專案計價、月租訂閱、授權金、平台抽成、維修保養、廣告收入。'},
+ ph:'例：產品銷售 80%、維修保養 15%、技術授權 5%。'},
+{id:'q14',block:'RE',tag:'收益流',title:'平均客單價、交易頻率與付款條件是什麼？',
+ hint:'客單價 × 頻率 × 帳期，決定現金流體質。請提供實際數字或合理區間。',
+ ph:'例：平均每單 12 萬，主要客戶一年下 4–6 次，票期月結 90 天。'},
+
+{id:'q15',block:'KR',tag:'關鍵資源',title:'要做到前面說的價值主張，最關鍵的資源是什麼？',
+ hint:'包含有形與無形：設備產線、廠房、專利、證照認證、客戶名單、資料、關鍵人才、品牌、資金。',
+ ph:'一行一項。'},
+{id:'q16',block:'KR',tag:'關鍵資源',title:'上述資源中，哪一項一旦失去，營運會立刻停擺？',
+ hint:'這一題會直接對應到風險管理的單點失效項目，請務必回答。',
+ ph:'例：三號沖床是唯一能做這規格的設備，壞了就整條線停。'},
+
+{id:'q17',block:'KA',tag:'關鍵活動',title:'每週一定要做好哪三件事，這門生意才成立？哪些自己做、哪些委外？',
+ hint:'自營與委外的分界，就是這家企業認定的核心能力邊界。',
+ ph:'例：1. 排程與交期控管（自營）2. 表面處理（委外）3. 客戶技術諮詢（自營）'},
+
+{id:'q18',block:'KP',tag:'關鍵夥伴',title:'最關鍵的外部夥伴或供應商是誰？依賴度多高、有沒有替代來源？',
+ hint:'請具體說明「若對方停止供應，多久會影響營運、有無第二來源」。',
+ ph:'例：主要原料由單一供應商提供，占採購額 60%，目前無第二來源。'},
+
+{id:'q19',block:'CO',tag:'成本結構',title:'主要成本項目有哪些？大約各占多少？哪些是固定、哪些是變動？',
+ hint:'請以概略比例呈現即可，不需精確到小數點。',
+ ph:'例：原料 55%（變動）、人事 22%（固定）、水電 8%（半變動）、折舊 7%（固定）。'},
+{id:'q20',block:'CO',tag:'成本結構',title:'目前毛利大致多少？最想改善的成本項目是哪一個？為什麼還沒改？',
+ hint:'「為什麼還沒改」通常會浮現真正的限制條件：資金、人力、技術或客戶端限制。',
+ ph:'例：毛利約 18%，最想降原料成本，但客戶指定料號無法換供應商。'}
+];
+
+/* 區塊 → 題目對照 */
+const B2Q={};
+Q.forEach(q=>{ if(q.block){ (B2Q[q.block]=B2Q[q.block]||[]).push(q.id); } });
+
+/* =========================================================
+   State
+   ========================================================= */
+let S={ answers:{}, blocks:{}, idx:0, built:false, light:true, ts:null };
+function save(){ S.ts=Date.now(); store.set(KEY,JSON.stringify(S)); flash(); }
+let flashT;
+function flash(){
+  const el=document.getElementById('saveState');
+  el.innerHTML='草稿已保存 <b>'+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'</b>';
+  clearTimeout(flashT); flashT=setTimeout(()=>{el.textContent='';},4000);
+}
+function loadDraft(){ try{ const r=store.get(KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+
+function ans(id){ return S.answers[id]; }
+function txt(id){ const v=ans(id); if(!v) return ''; if(typeof v==='string') return v.trim();
+  return Object.values(v).filter(Boolean).join('／'); }
+function dealType(){ const v=ans('q3'); const d=v&&v.deal?v.deal:''; 
+  if(d.startsWith('B2C'))return 'B2C'; if(d.startsWith('B2G'))return 'B2G'; return 'default'; }
+function filled(q){ 
+  const v=ans(q.id); if(!v) return false;
+  if(typeof v==='string') return v.trim().length>0;
+  return q.fields.every(f=>v[f.k]&&String(v[f.k]).trim());
+}
+
+/* =========================================================
+   畫面切換
+   ========================================================= */
+function go(n){
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===n));
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2200); }
+
+/* =========================================================
+   題目渲染
+   ========================================================= */
+function renderQ(){
+  const q=Q[S.idx];
+  document.getElementById('qnum').textContent='Q'+String(S.idx+1).padStart(2,'0')+' / 20';
+  const tag=document.getElementById('qtag');
+  tag.textContent=q.tag; tag.classList.toggle('key',!!q.key);
+  document.getElementById('pbar').style.width=((S.idx+1)/Q.length*100)+'%';
+  document.getElementById('qtitle').textContent=q.title;
+  const h=q.hintByDeal?(q.hintByDeal[dealType()]||q.hintByDeal.default):q.hint;
+  document.getElementById('qhint').textContent=h;
+
+  const body=document.getElementById('qbody'); body.innerHTML='';
+  if(q.fields){
+    const row=document.createElement('div'); row.className='fieldrow';
+    q.fields.forEach(f=>{
+      const w=document.createElement('div');
+      const lb=document.createElement('label'); lb.className='fl'; lb.textContent=f.label; lb.htmlFor='f_'+f.k;
+      w.appendChild(lb);
+      let el;
+      if(f.kind==='select'){
+        el=document.createElement('select');
+        el.innerHTML='<option value="">請選擇…</option>'+f.opts.map(o=>`<option>${o}</option>`).join('');
+      }else if(f.kind==='date'){
+        el=document.createElement('input'); el.type='date';
+      }else{
+        el=document.createElement('input'); el.type='text'; el.placeholder=f.ph||'';
+      }
+      el.id='f_'+f.k;
+      const cur=ans(q.id)||{};
+      let v0=cur[f.k]||'';
+      if(f.kind==='date'&&!v0){
+        v0=new Date().toLocaleDateString('sv-SE');
+        const o=S.answers[q.id]||{}; o[f.k]=v0; S.answers[q.id]=o;
+      }
+      el.value=v0;
+      el.addEventListener('input',()=>{
+        const o=S.answers[q.id]||{}; o[f.k]=el.value; S.answers[q.id]=o; save(); paintMap();
+      });
+      w.appendChild(el); row.appendChild(w);
+    });
+    body.appendChild(row);
+  }else{
+    const ta=document.createElement('textarea');
+    ta.placeholder=q.ph||'一行一個要點。'; ta.value=ans(q.id)||''; ta.id='ta';
+    ta.setAttribute('aria-label',q.title);
+    ta.addEventListener('input',()=>{ S.answers[q.id]=ta.value; save(); paintMap(); });
+    body.appendChild(ta);
+    setTimeout(()=>ta.focus(),40);
+  }
+  document.getElementById('btnPrev').disabled=S.idx===0;
+  document.getElementById('btnNext').textContent=S.idx===Q.length-1?'完成，檢視畫布':'下一題';
+  paintMap();
+}
+
+/* =========================================================
+   迷你九宮格導航
+   ========================================================= */
+const MINI=[ /* x,y,w,h in 0..100 grid */
+ {id:'KP',x:0,y:0,w:20,h:64},{id:'KA',x:20,y:0,w:20,h:32},{id:'KR',x:20,y:32,w:20,h:32},
+ {id:'VP',x:40,y:0,w:20,h:64},{id:'CR',x:60,y:0,w:20,h:32},{id:'CH',x:60,y:32,w:20,h:32},
+ {id:'CS',x:80,y:0,w:20,h:64},{id:'CO',x:0,y:64,w:50,h:26},{id:'RE',x:50,y:64,w:50,h:26}
+];
+function blockState(bid){
+  const ids=B2Q[bid]||[]; const done=ids.filter(i=>{const q=Q.find(x=>x.id===i); return filled(q);}).length;
+  return done===0?0:(done===ids.length?2:1);
+}
+function paintMap(){
+  const host=document.getElementById('minimap');
+  const cells=MINI.map(m=>{
+    const st=blockState(m.id);
+    const fill=st===2?'#5BC8D8':(st===1?'rgba(91,200,216,.28)':'transparent');
+    const tc=st===2?'#08131F':'#E8EFF8';
+    return `<g class="minicell" data-b="${m.id}" tabindex="0" role="button" aria-label="跳至${BMAP[m.id].name}">
+      <rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" fill="${fill}" stroke="rgba(140,180,230,.38)" stroke-width=".6"/>
+      <text x="${m.x+m.w/2}" y="${m.y+m.h/2+2.4}" text-anchor="middle" font-family="${CJK_FONT}" font-size="6.4" fill="${tc}">${BMAP[m.id].ab}</text>
+    </g>`;
+  }).join('');
+  host.innerHTML=`<svg viewBox="-1 -1 102 92" class="minimap" role="img" aria-label="九宮格完成度">${cells}</svg>`;
+  host.querySelectorAll('.minicell').forEach(g=>{
+    const jump=()=>{ const ids=B2Q[g.dataset.b]; if(!ids) return;
+      S.idx=Q.findIndex(q=>q.id===ids[0]); renderQ(); };
+    g.addEventListener('click',jump);
+    g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();jump();} });
+  });
+  const total=Q.filter(q=>q.block).length;
+  const done=Q.filter(q=>q.block&&filled(q)).length;
+  document.getElementById('pctTxt').textContent=Math.round(done/total*100)+'%';
+}
+
+/* =========================================================
+   回答 → 九宮格草稿
+   ========================================================= */
+function deriveBlocks(){
+  BLOCKS.forEach(b=>{
+    if(S.blocks[b.id]!==undefined && S.blocks[b.id]!=='') return; // 已手動編輯者不覆寫
+    const lines=[];
+    (B2Q[b.id]||[]).forEach(qid=>{
+      const t=txt(qid);
+      if(t) t.split(/\n|；|;/).map(s=>s.trim()).filter(Boolean).forEach(s=>lines.push(s));
+    });
+    S.blocks[b.id]=lines.join('\n');
+  });
+}
+function renderReview(){
+  deriveBlocks();
+  const g=document.getElementById('reviewGrid'); g.innerHTML='';
+  BLOCKS.forEach(b=>{
+    const c=document.createElement('div'); c.className='rcard';
+    c.innerHTML=`<div class="code">${b.ab}</div><h4>${b.name}</h4>`;
+    const ta=document.createElement('textarea');
+    ta.value=S.blocks[b.id]||''; ta.placeholder='一行一個要點'; ta.setAttribute('aria-label',b.name);
+    ta.addEventListener('input',()=>{ S.blocks[b.id]=ta.value; save(); });
+    c.appendChild(ta); g.appendChild(c);
+  });
+  const miss=Q.filter(q=>!filled(q)).map(q=>'Q'+(Q.indexOf(q)+1));
+  const note=document.getElementById('gapNote');
+  if(miss.length){ note.hidden=false; note.textContent='尚有 '+miss.length+' 題未作答（'+miss.join('、')+'）。可以直接產出畫布，但這些構面的內容需要現場補訪。'; }
+  else note.hidden=true;
+}
+
+/* =========================================================
+   SVG 畫布
+   ========================================================= */
+const CJK_FONT="'Noto Sans TC','Noto Sans CJK TC','PingFang TC','Microsoft JhengHei','Heiti TC',sans-serif";
+let meas;
+function wrap(text,maxW,size){
+  if(!meas){ meas=document.createElement('canvas').getContext('2d'); }
+  meas.font=size+'px '+CJK_FONT;
+  const out=[]; let line='';
+  for(const ch of text){
+    if(meas.measureText(line+ch).width>maxW && line){ out.push(line); line=ch; }
+    else line+=ch;
+  }
+  if(line) out.push(line);
+  return out;
+}
+const LAYOUT=[
+ {id:'KP',x:0,y:0,w:1,h:2},{id:'KA',x:1,y:0,w:1,h:1},{id:'KR',x:1,y:1,w:1,h:1},
+ {id:'VP',x:2,y:0,w:1,h:2},{id:'CR',x:3,y:0,w:1,h:1},{id:'CH',x:3,y:1,w:1,h:1},
+ {id:'CS',x:4,y:0,w:1,h:2}
+];
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function rocDate(v){
+  const s=v||new Date().toLocaleDateString('sv-SE');
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if(!m) return s;
+  return `中華民國 ${Number(m[1])-1911} 年 ${Number(m[2])} 月 ${Number(m[3])} 日`;
+}
+
+const ICONS={
+ KP:'<circle cx="12" cy="12" r="9.2"/><circle cx="9.4" cy="10.4" r="2"/><circle cx="14.6" cy="10.4" r="2"/><path d="M5.8 17c.8-2.2 2.4-3.3 3.6-3.3M18.2 17c-.8-2.2-2.4-3.3-3.6-3.3M9.4 17.2c.6-1.6 1.6-2.3 2.6-2.3s2 .7 2.6 2.3"/>',
+ KA:'<circle cx="12" cy="12" r="9"/><path d="M7.6 12.4l3 3 5.8-6.4"/>',
+ KR:'<rect x="3" y="14.6" width="18" height="5.4" rx="1.2"/><rect x="6.2" y="9.5" width="11.6" height="5.1" rx="1.2"/><rect x="9.4" y="4.4" width="5.2" height="5.1" rx="1.2"/>',
+ VP:'<path d="M9 18.4h6M9.8 21h4.4"/><path d="M12 3.2a5.8 5.8 0 0 0-3.4 10.5c.6.5 1 1.2 1 2h4.8c0-.8.4-1.5 1-2A5.8 5.8 0 0 0 12 3.2z"/><path d="M10 15.7h4"/>',
+ CR:'<path d="M12 20.2S3.6 14.6 3.6 9A4.2 4.2 0 0 1 12 7.2 4.2 4.2 0 0 1 20.4 9c0 5.6-8.4 11.2-8.4 11.2z"/>',
+ CH:'<rect x="2.2" y="7" width="11.5" height="9" rx="1.2"/><path d="M13.7 10.2h4L21 13.6V16h-7.3z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+ CS:'<circle cx="12" cy="7.6" r="3.4"/><path d="M2.6 18.4c1.6-1.2 3-1.2 4.2-.4l3 1.9c.6.4 1.3.6 2 .6h6.4c1.2 0 2.2-.9 2.2-2 0-.8-.7-1.4-1.6-1.4h-5.2"/><path d="M8.6 14.4h4.4c1 0 1.8.7 1.8 1.6"/>',
+ CO:'<ellipse cx="8" cy="18" rx="4.6" ry="2"/><path d="M3.4 18v-3.2c0-2.2 2-4 4.6-4s4.6 1.8 4.6 4V18"/><path d="M6.4 10.8l1.4-2.6h.4l1.4 2.6"/><ellipse cx="17.4" cy="12.4" rx="3.4" ry="1.5"/><path d="M14 12.4v5.2c0 .8 1.5 1.5 3.4 1.5s3.4-.7 3.4-1.5v-5.2"/>',
+ RE:'<circle cx="15.6" cy="8.6" r="4.6"/><path d="M15.6 6.2v4.8M14.2 7.4h2.4M14.6 9.8h2.4"/><path d="M2.6 16.8c1.6-1.1 3-1.1 4.2-.3l3 1.8c.6.4 1.3.6 2 .6h6.4c1.2 0 2.2-.9 2.2-1.9 0-.8-.7-1.4-1.6-1.4h-5.2"/>'
+};
+const SUBS={KP:'誰是不可或缺的外部夥伴',KA:'為了交付價值必須做的事',KR:'支撐營運的關鍵資源',
+ VP:'為客戶解決什麼問題',CR:'如何取得與維繫客戶',CH:'如何觸達與交付',CS:'為誰創造價值',
+ CO:'主要成本從何而來',RE:'從何處賺到錢'};
+const TONE={KP:'sand',KA:'sand',KR:'sand',CR:'sand',CH:'sand',CS:'sand',VP:'key',CO:'money',RE:'money'};
+
+function buildSVG(light){
+  const P = light
+    ? { bg:'#FFFFFF', sand:'#F5E6B8', key:'#5FD6E3', money:'#B5F06B',
+        head:'#3C3C33', title:'#6B6B58', guide:'#95957E', body:'#4A4A3E', faint:'#B4B49C', ink:'#7C7C66' }
+    : { bg:'#14181E', sand:'#33301F', key:'#123E45', money:'#22371B',
+        head:'#F0F0E6', title:'#D8D8C2', guide:'#8E8E76', body:'#DCE3D8', faint:'#5E5E4C', ink:'#A8A88E' };
+
+  const W=1600, H=990, M=52, R=20;
+  const parts=[];
+  parts.push(`<rect width="${W}" height="${H}" fill="${P.bg}"/>`);
+
+  /* ---------- 表頭 ---------- */
+  const prof=ans('q1')||{}, p2=ans('q2')||{}, p3=ans('q3')||{};
+  const name=(prof.company||'（未填企業名稱）');
+  const meta=[prof.industry,prof.size,p2.stage,p3.deal].filter(Boolean).join('　·　');
+  parts.push(`<text x="${M}" y="${76}" font-family="${CJK_FONT}" font-size="33" font-weight="900" fill="${P.head}">${esc(name)}</text>`);
+  if(meta) parts.push(`<text x="${M}" y="${104}" font-family="${CJK_FONT}" font-size="14.5" fill="${P.guide}">${esc(meta)}</text>`);
+  parts.push(`<text x="${W-M}" y="${64}" text-anchor="end" font-family="${CJK_FONT}" font-size="15" fill="${P.guide}">輔導顧問　<tspan fill="${P.head}" font-weight="700" font-size="17">${esc(prof.consultant||'—')}</tspan></text>`);
+  parts.push(`<text x="${W-M}" y="${94}" text-anchor="end" font-family="${CJK_FONT}" font-size="15" fill="${P.guide}">訪談日期　<tspan fill="${P.head}" font-weight="700" font-size="17">${esc(rocDate(prof.date))}</tspan></text>`);
+
+  /* ---------- 版面座標 ---------- */
+  const fx=M, fw=W-M*2, gapX=22, gapY=20, gapMid=32;
+  const colW=(fw-gapX*4)/5;
+  const y0=138, topH=478, splitH=(topH-gapY)/2;
+  const botY=y0+topH+gapMid, botH=214;
+  const halfW=(fw-gapX)/2;
+
+  function card(b,x,y,w,h,wide){
+    const g=[];
+    const fill=P[TONE[b.id]];
+    g.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${R}" ry="${R}" fill="${fill}"/>`);
+
+    /* 底層圖示浮水印 */
+    const isz=wide?58:52, sc=isz/24;
+    const ix=x+(wide?46:(w-isz)/2), iy=y+h-isz-18;
+    g.push(`<g transform="translate(${ix},${iy}) scale(${sc})" fill="none" stroke="${P.ink}" stroke-opacity="${light?0.3:0.38}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${ICONS[b.id]}</g>`);
+
+    /* 標題（置中，兩層） */
+    const cx=x+w/2;
+    g.push(`<text x="${cx}" y="${y+44}" text-anchor="middle" font-family="${CJK_FONT}" font-size="23" font-weight="700" fill="${P.title}">${b.name}</text>`);
+    g.push(`<text x="${cx}" y="${y+68}" text-anchor="middle" font-family="${CJK_FONT}" font-size="13" fill="${P.guide}">${SUBS[b.id]}</text>`);
+
+    /* 內容 */
+    const raw=(S.blocks[b.id]||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const pad=wide?118:22;
+    const cols=wide?2:1, colGap=26;
+    const cw=(w-pad-22-colGap*(cols-1))/cols;
+    const fs=14.5, lh=22, top=y+96, bottom=y+h-16;
+    let ci=0, ty=top, overflow=false;
+    for(const item of raw){
+      const ls=wrap(item,cw-18,fs);
+      if(ty+ls.length*lh>bottom){
+        if(ci<cols-1){ ci++; ty=top; } else { overflow=true; break; }
+      }
+      const cx0=x+pad+ci*(cw+colGap);
+      g.push(`<circle cx="${cx0+3}" cy="${ty-5}" r="2.4" fill="${P.ink}"/>`);
+      ls.forEach((l,i)=>{ g.push(`<text x="${cx0+14}" y="${ty+i*lh}" font-family="${CJK_FONT}" font-size="${fs}" fill="${P.body}">${esc(l)}</text>`); });
+      ty+=ls.length*lh+9;
+    }
+    if(overflow) g.push(`<text x="${x+pad}" y="${bottom}" font-family="${CJK_FONT}" font-size="12.5" fill="${P.guide}">…內容較長，完整版請見文字檔</text>`);
+    if(!raw.length) g.push(`<text x="${cx}" y="${top+8}" text-anchor="middle" font-family="${CJK_FONT}" font-size="13.5" fill="${P.guide}">（待補訪）</text>`);
+    return g.join('');
+  }
+
+  const c=i=>fx+i*(colW+gapX);
+  parts.push(card(BMAP.KP, c(0), y0,                    colW, topH));
+  parts.push(card(BMAP.KA, c(1), y0,                    colW, splitH));
+  parts.push(card(BMAP.KR, c(1), y0+splitH+gapY,        colW, splitH));
+  parts.push(card(BMAP.VP, c(2), y0,                    colW, topH));
+  parts.push(card(BMAP.CR, c(3), y0,                    colW, splitH));
+  parts.push(card(BMAP.CH, c(3), y0+splitH+gapY,        colW, splitH));
+  parts.push(card(BMAP.CS, c(4), y0,                    colW, topH));
+  parts.push(card(BMAP.CO, fx,             botY, halfW, botH, true));
+  parts.push(card(BMAP.RE, fx+halfW+gapX,  botY, halfW, botH, true));
+
+  parts.push(`<text x="${M}" y="${H-26}" font-family="${CJK_FONT}" font-size="11.5" fill="${P.faint}">依 20 題結構化訪談產出　·　商業模式九宮格版面概念由 Alexander Osterwalder 提出（Strategyzer，創用 CC 授權）</text>`);
+  parts.push(`<text x="${W-M}" y="${H-26}" text-anchor="end" font-family="${CJK_FONT}" font-size="15" font-weight="700" fill="${P.title}">商業模式圖</text>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="商業模式九宮格">${parts.join('')}</svg>`;
+}
+function paintCanvas(){
+  const box=document.getElementById('canvasBox');
+  box.innerHTML=buildSVG(S.light);
+  box.style.background=S.light?'#FFFFFF':'#0B1524';
+  document.getElementById('btnTheme').textContent=S.light?'切換螢幕用深色':'切換列印用白底';
+  const prof=ans('q1')||{};
+  document.getElementById('outSub').textContent=(prof.company||'本案')+'　·　可下載 PNG 貼入報告書，或下載 JSON 交由後續流程處理。';
+}
+
+/* =========================================================
+   匯出
+   ========================================================= */
+function dl(blob,fn){ const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=fn; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1500); }
+function fname(ext){ const c=(ans('q1')||{}).company||'BMC'; const d=new Date().toISOString().slice(0,10); return `${c}_商業模式九宮格_${d}.${ext}`; }
+function toMD(){
+  const prof=ans('q1')||{},p2=ans('q2')||{},p3=ans('q3')||{};
+  let m=`# ${prof.company||''} 商業模式九宮格\n\n`;
+  m+=`| 項目 | 內容 |\n|---|---|\n`;
+  m+=`| 企業名稱 | ${prof.company||''} |\n| 輔導顧問 | ${prof.consultant||''} |\n| 訪談日期 | ${rocDate(prof.date)} |\n| 產業別 | ${prof.industry||''} |\n| 員工規模 | ${prof.size||''} |\n| 企業階段 | ${p2.stage||''} |\n| 診斷目的 | ${p2.purpose||''} |\n| 交易型態 | ${p3.deal||''} |\n\n`;
+  BLOCKS.forEach(b=>{
+    m+=`## ${b.name}\n\n`;
+    const ls=(S.blocks[b.id]||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    m+= ls.length? ls.map(l=>'- '+l).join('\n')+'\n\n' : '- （待補訪）\n\n';
+  });
+  m+=`---\n\n## 附錄：訪談原始紀錄\n\n`;
+  Q.forEach((q,i)=>{ const t=txt(q.id); m+=`**Q${i+1}. ${q.title}**\n\n${t||'（未作答）'}\n\n`; });
+  return m;
+}
+
+/* =========================================================
+   事件
+   ========================================================= */
+document.getElementById('btnStart').onclick=()=>{ S={answers:{},blocks:{},idx:0,built:false,light:true,ts:null}; save(); go(1); renderQ(); };
+document.getElementById('btnResume').onclick=()=>{ const d=loadDraft(); if(d){S=d;} go(1); renderQ(); };
+document.getElementById('btnImport').onclick=()=>document.getElementById('fileIn').click();
+document.getElementById('fileIn').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const o=JSON.parse(r.result); S=Object.assign({answers:{},blocks:{},idx:0,light:true},o); save(); go(1); renderQ(); toast('已載入檔案'); }
+    catch(err){ toast('這個檔案讀不出來，請確認是本工具匯出的 JSON'); } };
+  r.readAsText(f);
+};
+document.getElementById('btnPrev').onclick=()=>{ if(S.idx>0){S.idx--;save();renderQ();} };
+document.getElementById('btnNext').onclick=()=>{
+  if(S.idx<Q.length-1){ S.idx++; save(); renderQ(); }
+  else { renderReview(); go(2); }
+};
+document.getElementById('btnSkip').onclick=()=>{ if(S.idx<Q.length-1){S.idx++;save();renderQ();} else {renderReview();go(2);} };
+document.getElementById('btnToReview').onclick=()=>{ renderReview(); go(2); };
+document.getElementById('btnBackQ').onclick=()=>{ go(1); renderQ(); };
+document.getElementById('btnBuild').onclick=()=>{ paintCanvas(); go(3); };
+document.getElementById('btnBackR').onclick=()=>{ renderReview(); go(2); };
+document.getElementById('btnTheme').onclick=()=>{ S.light=!S.light; save(); paintCanvas(); };
+document.getElementById('btnSvg').onclick=()=>dl(new Blob([buildSVG(S.light)],{type:'image/svg+xml'}),fname('svg'));
+document.getElementById('btnMd').onclick=()=>dl(new Blob([toMD()],{type:'text/markdown;charset=utf-8'}),fname('md'));
+document.getElementById('btnJson').onclick=()=>dl(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),fname('json'));
+document.getElementById('btnPng').onclick=()=>{
+  const svg=buildSVG(S.light);
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas'); c.width=3200; c.height=1980;
+    const x=c.getContext('2d');
+    x.fillStyle=S.light?'#FFFFFF':'#0B1524'; x.fillRect(0,0,c.width,c.height);
+    x.drawImage(img,0,0,c.width,c.height);
+    c.toBlob(b=>{ if(b) dl(b,fname('png')); else toast('這個瀏覽器無法輸出 PNG，請改用 SVG'); },'image/png');
+  };
+  img.onerror=()=>toast('PNG 轉檔失敗，請改用 SVG 下載');
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+};
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.key==='Enter'&&document.getElementById('step1').classList.contains('on')){
+    e.preventDefault(); document.getElementById('btnNext').click();
+  }
+});
+
+/* init */
+(function(){
+  const d=loadDraft();
+  if(d&&d.answers&&Object.keys(d.answers).length){
+    S=Object.assign(S,d);
+    const b=document.getElementById('btnResume'); b.hidden=false;
+    const n=(d.answers.q1&&d.answers.q1.company)?d.answers.q1.company:'未命名';
+    b.textContent='接續草稿：'+n;
+  }
+  paintMap();
+})();
+
+/* PWA — 僅在 https 靜態站生效，預覽環境自動略過 */
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>

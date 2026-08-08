@@ -1,0 +1,15 @@
+{
+  "name": "商業模式九宮格診斷工具",
+  "short_name": "BMC 診斷",
+  "description": "以 20 題結構化訪談，於企業輔導現場產出商業模式九宮格畫布。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0F1B2D",
+  "theme_color": "#0F1B2D",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
