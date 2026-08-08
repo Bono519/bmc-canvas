@@ -132,6 +132,20 @@ h3.qtitle{font-size:22px;font-weight:700;line-height:1.5;margin:0 0 10px}
 .hd2 h2{font-size:22px;font-weight:900;margin:0}
 .hd2 .mark{margin-bottom:2px}
 .sub{color:var(--dim);margin:0 0 20px;font-size:14px}
+.adv{border:1px solid var(--rule-strong);border-left:3px solid var(--cyan);padding:14px 18px;margin:0 0 12px;background:rgba(22,39,63,.45)}
+.adv h4{margin:0 0 8px;font-size:16px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.adv .tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;border:1px solid var(--rule-strong);padding:1px 7px;color:var(--dim);font-weight:400}
+.adv .tag.inf{border-color:var(--amber);color:var(--amber)}
+.adv .src{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--dim);font-weight:400}
+.adv dl{margin:0;display:grid;grid-template-columns:64px 1fr;gap:5px 12px;font-size:14px}
+.adv dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--dim);padding-top:4px}
+.adv dd{margin:0;color:var(--chalk)}
+.adv dd.risk{color:#F0C674}
+.issue{border:1px solid var(--rule-strong);border-left:3px solid var(--amber);padding:11px 15px;margin:0 0 10px;background:rgba(227,178,60,.05)}
+.issue.info{border-left-color:var(--dim);background:transparent}
+.issue b{display:block;font-size:14.5px;margin-bottom:3px}
+.issue span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-bottom:5px}
+.issue p{margin:0;font-size:13.5px;color:var(--dim);line-height:1.65}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--panel-2);border:1px solid var(--cyan);color:var(--chalk);padding:10px 20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -217,7 +231,8 @@ h3.qtitle{font-size:22px;font-weight:700;line-height:1.5;margin:0 0 10px}
   <div class="hd2"><span class="mark">第三步</span><h2>商業模式九宮格</h2></div>
   <p class="sub" id="outSub"></p>
   <div class="outbar">
-    <button class="btn primary" id="btnPng">下載 PNG</button>
+    <button class="btn primary" id="btnAdvice">查看初步建議</button>
+    <button class="btn" id="btnPng">下載 PNG</button>
     <button class="btn" id="btnSvg">下載 SVG</button>
     <button class="btn" id="btnMd">下載 Markdown</button>
     <button class="btn" id="btnJson">下載 JSON</button>
@@ -229,6 +244,18 @@ h3.qtitle{font-size:22px;font-weight:700;line-height:1.5;margin:0 0 10px}
   <p class="sub" style="margin-top:14px;font-size:12.5px">
     Business Model Canvas 版面概念由 Alexander Osterwalder 提出，Strategyzer 以創用 CC 授權釋出。對外交付前請確認現行授權條款與姓名標示要求。
   </p>
+</section>
+
+<!-- ============ STEP 4 ============ -->
+<section class="step" id="step4">
+  <div class="hd2"><span class="mark">第四步</span><h2>初步建議</h2></div>
+  <p class="sub">以下每一條均由填答中的具體字句或數字觸發，並標示觸發來源。<b>這是初步觀察，不是診斷結論</b>——請逐條複核後再決定是否納入正式報告。</p>
+  <div class="note" id="adviceNone" hidden></div>
+  <div id="adviceList"></div>
+  <div class="nav">
+    <button class="btn" id="btnBackC">回到畫布</button>
+    <button class="btn primary" id="btnMd2">下載完整報告 Markdown</button>
+  </div>
 </section>
 
 </div>
@@ -345,7 +372,7 @@ const Q=[
  ph:'例：三號沖床是唯一能做這規格的設備，壞了就整條線停。'},
 
 {id:'q17',block:'KA',tag:'關鍵活動',title:'每週一定要做好哪三件事，這門生意才成立？哪些自己做、哪些委外？',
- hint:'自營與委外的分界，就是這家企業認定的核心能力邊界。',
+ hint:'自營與委外的分界，就是這家企業認定的核心能力邊界。若受訪者回答「全部自己做」，請追問：哪一項最耗時？哪一項最不具差異性？沒有分工意識，通常代表核心能力尚未聚焦。',
  ph:'例：1. 排程與交期控管（自營）2. 表面處理（委外）3. 客戶技術諮詢（自營）'},
 
 {id:'q18',block:'KP',tag:'關鍵夥伴',title:'最關鍵的外部夥伴或供應商是誰？依賴度多高、有沒有替代來源？',
@@ -491,13 +518,21 @@ function paintMap(){
 /* =========================================================
    回答 → 九宮格草稿
    ========================================================= */
+const VP_GROUPS={q7:'客戶痛點',q8:'我們的解方',q9:'不可取代的理由'};
+function splitLines(t){
+  return t.split(/\n|；|;/).map(s=>s.trim()
+    .replace(/^(\d+\s*[.．、)）]|[(（]\s*\d+\s*[)）]|[-–—•*])\s*/,'').trim()).filter(Boolean);
+}
 function deriveBlocks(){
   BLOCKS.forEach(b=>{
     if(S.blocks[b.id]!==undefined && S.blocks[b.id]!=='') return; // 已手動編輯者不覆寫
     const lines=[];
     (B2Q[b.id]||[]).forEach(qid=>{
-      const t=txt(qid);
-      if(t) t.split(/\n|；|;/).map(s=>s.trim()).filter(Boolean).forEach(s=>lines.push(s));
+      const t=txt(qid); if(!t) return;
+      const ls=splitLines(t);
+      if(!ls.length) return;
+      if(b.id==='VP') lines.push('【'+VP_GROUPS[qid]+'】');
+      ls.forEach(x=>lines.push(x));
     });
     S.blocks[b.id]=lines.join('\n');
   });
@@ -513,12 +548,187 @@ function renderReview(){
     ta.addEventListener('input',()=>{ S.blocks[b.id]=ta.value; save(); });
     c.appendChild(ta); g.appendChild(c);
   });
-  const miss=Q.filter(q=>!filled(q)).map(q=>'Q'+(Q.indexOf(q)+1));
-  const note=document.getElementById('gapNote');
-  if(miss.length){ note.hidden=false; note.textContent='尚有 '+miss.length+' 題未作答（'+miss.join('、')+'）。可以直接產出畫布，但這些構面的內容需要現場補訪。'; }
-  else note.hidden=true;
+  renderIssues();
+}
+function renderIssues(){
+  const host=document.getElementById('gapNote');
+  const iss=qualityIssues();
+  if(!iss.length){ host.hidden=true; host.innerHTML=''; return; }
+  host.hidden=false; host.style.borderLeftColor='transparent'; host.style.background='transparent';
+  host.style.border='none'; host.style.padding='0';
+  host.innerHTML='<p style="margin:0 0 12px;font-size:13.5px">填答品質提醒　'+iss.length+' 項。這些不影響出圖，但會影響報告的可信度。</p>'
+    + iss.map(i=>`<div class="issue ${i.lv==='info'?'info':''}"><b>${esc(i.t)}</b><span>${esc(i.d)}</span><p>${esc(i.f)}</p></div>`).join('');
 }
 
+/* ---------- 初步建議頁 ---------- */
+function renderAdvice(){
+  const list=document.getElementById('adviceList');
+  const none=document.getElementById('adviceNone');
+  const av=advices();
+  if(!av.length){
+    list.innerHTML=''; none.hidden=false;
+    none.textContent='目前的填答內容未觸發任何建議規則。這通常代表資料量不足，建議回到題目補齊後再看一次。';
+    return;
+  }
+  none.hidden=true;
+  list.innerHTML=av.map(a=>`<div class="adv">
+    <h4>${esc(a.area)}<span class="tag ${a.tag==='【推論】'?'inf':''}">${esc(a.tag.replace(/[【】]/g,''))}</span><span class="src">依據：${esc(a.src)}</span></h4>
+    <dl><dt>觀察</dt><dd>${esc(a.obs)}</dd>
+    <dt>風險</dt><dd class="risk">${esc(a.risk)}</dd>
+    <dt>建議</dt><dd>${esc(a.sug)}</dd></dl></div>`).join('');
+}
+
+/* =========================================================
+   填答品質檢查 + 初步建議（規則式，全部可追溯至填答內容）
+   ========================================================= */
+function A(id){ return txt(id)||''; }
+function has(t,arr){ return arr.some(k=>t.includes(k)); }
+function lines(bid){ return (S.blocks[bid]||'').split('\n').map(x=>x.trim()).filter(x=>x&&!/^【.+】$/.test(x)); }
+function pcts(t){ return (t.match(/\d{1,3}\s*[%％]/g)||[]).map(x=>parseInt(x)); }
+function qno(id){ return Q.findIndex(q=>q.id===id)+1; }
+
+const CUSTOMER_WORDS=['主婦','消費者','上班族','學生','家庭客','散客','小資','親子','觀光客'];
+
+/* ---------- 填答品質提醒 ---------- */
+function qualityIssues(){
+  const out=[];
+  const miss=Q.filter(q=>!filled(q));
+  if(miss.length) out.push({lv:'warn',t:`尚有 ${miss.length} 題未作答`,
+    d:'第 '+miss.map(q=>Q.indexOf(q)+1).join('、')+' 題',
+    f:'空白構面請於現場補訪。若確實無法取得，請在該格填入「（待複核）」，不要留白，以免報告讀者誤以為該構面不存在。'});
+
+  const thin=Q.map((q,i)=>({q,i})).filter(({q})=>!q.fields
+    && (ans(q.id)||'').trim().length>0 && (ans(q.id)||'').trim().length<7);
+  if(thin.length) out.push({lv:'warn',t:`有 ${thin.length} 題回答過於簡略`,
+    d:thin.map(({q,i})=>`第 ${i+1} 題「${txt(q.id)}」`).join('　|　'),
+    f:'建議追問到「什麼情況、多久發生一次、造成什麼影響」的層次。少於七個字的答案通常無法支撐任何診斷推論，也難以在報告中引用。'});
+
+  const seen={};
+  Q.forEach((q,i)=>{
+    if(q.fields) return;
+    const v=(ans(q.id)||'').trim(); if(v.length<4) return;
+    if(seen[v]!==undefined) out.push({lv:'warn',t:`第 ${seen[v]+1} 題與第 ${i+1} 題答案完全相同`,d:'「'+v.replace(/\n/g,' / ')+'」',
+      f:'請確認是否誤填或複製貼上。這兩題探詢的是不同構面，答案相同會使畫布出現重複內容。'});
+    else seen[v]=i;
+  });
+
+  if(has(A('q17'),['全部自己','都自己','全自製','沒有委外','無委外','自己全部'])){
+    out.push({lv:'warn',t:'關鍵活動回答「全部自己做」',d:'第 '+qno('q17')+' 題',
+      f:'請追問：哪一項最耗時？哪一項最不具差異性？未界定自營與委外邊界，通常代表核心能力尚未聚焦，這本身就是輔導切入點。'});
+  }
+
+  if(has(S.blocks.KP||'',CUSTOMER_WORDS)){
+    out.push({lv:'warn',t:'關鍵合作夥伴格出現疑似客戶描述',d:'關鍵合作夥伴',
+      f:'請確認是否誤填。合作夥伴指供應商、通路商、技術或資金提供者；客戶描述應歸入「目標客戶」。'});
+  }
+
+  BLOCKS.forEach(b=>{
+    const ls=lines(b.id);
+    if(!ls.length){ out.push({lv:'info',t:`「${b.name}」目前空白`,d:b.name,
+      f:'此構面缺漏將使畫布出現斷點，建議補訪或註記為待複核。'}); return; }
+    const dup=[...new Set(ls.filter((v,i)=>ls.indexOf(v)!==i))];
+    if(dup.length) out.push({lv:'warn',t:`「${b.name}」有重複內容`,d:dup.join('、'),
+      f:'請刪除重複列，或改寫為更具體的差異描述（例如把兩次「家庭主婦」拆為「有學齡前子女的家庭主婦」與「雙薪家庭採買者」）。'});
+    if(ls.length>9) out.push({lv:'info',t:`「${b.name}」條目過多（${ls.length} 條）`,d:b.name,
+      f:'建議收斂至 6 條以內並排出優先序，否則畫布會失去聚焦效果。'});
+  });
+  return out;
+}
+
+/* ---------- 初步建議規則庫 ---------- */
+function advices(){
+  const out=[];
+  const push=(area,tag,src,obs,risk,sug)=>out.push({area,tag,src,obs,risk,sug});
+  const q6=A('q6'), q9=A('q9'), q12=A('q12'), q13=A('q13'), q14=A('q14'),
+        q16=A('q16'), q17=A('q17'), q18=A('q18'), q19=A('q19'), q20=A('q20');
+
+  if(has(q18,['單一','唯一','獨家','無第二','沒有第二','無替代','沒有替代','一家'])){
+    push('關鍵夥伴','【明確】','第 '+qno('q18')+' 題',
+      '主要供應來源集中於單一廠商，且填答未提及替代來源。',
+      '供應中斷、漲價或品質異常時無緩衝空間，議價能力亦受限。',
+      '建議三個月內完成第二供應源評估與小量試單；短期可先盤點安全庫存水位與斷料時的替代規格。');
+  }
+  if(q16.trim()){
+    push('關鍵資源','【明確】','第 '+qno('q16')+' 題',
+      '受訪者已明確指出單點失效項目：'+q16.slice(0,40)+(q16.length>40?'…':''),
+      '該資源一旦失效營運將立即停擺，屬營運連續性風險。',
+      '建議納入風險管制表，列出預警指標、備援方案與責任人；若為設備，應評估關鍵零件備品與維保合約。');
+  }
+  const p6=pcts(q6);
+  if(p6.some(v=>v>=50)){
+    push('目標客戶','【明確】','第 '+qno('q6')+' 題',
+      '單一客群營收占比達 '+Math.max(...p6)+'%。',
+      '客戶集中度偏高，該客群需求或採購策略變動將直接衝擊營收。',
+      '建議設定客戶集中度上限（例如單一客戶不超過 30%），並以成長最快的客群作為分散標的，列出年度開發家數目標。');
+  }
+  if(has(q12,['老闆','個人關係','私交','沒有系統','無系統','沒有紀錄','無紀錄','靠人','業務兼','沒有專責'])){
+    push('客戶關係','【明確】','第 '+qno('q12')+' 題',
+      '客戶維繫高度依賴個人關係，缺乏系統化紀錄機制。',
+      '客戶關係屬於個人資產而非企業資產，人員異動時客戶易隨之流失，且無法累積再購與交叉銷售的判斷依據。',
+      '建議先以最低成本建立客戶主檔（往來紀錄、報價歷程、聯絡窗口），不必導入昂貴系統；重點在於把關係轉為可交接的資訊。');
+  }
+  if(has(q12,['流失','跑掉','轉單','不再','沒再','掉了'])){
+    push('客戶關係','【明確】','第 '+qno('q12')+' 題',
+      '受訪者已能指出具體流失案例與原因。',
+      '若流失原因未被分類與追蹤，同一問題會重複發生。',
+      '建議建立流失原因分類（交期、品質、價格、服務、客戶自身因素），每季檢視一次，作為改善優先序的依據。');
+  }
+  const chN=lines('CH').length;
+  if(chN>0 && chN<=2){
+    push('通路','【推論】','通路格僅 '+chN+' 條',
+      '觸達與交付管道記載偏少，可能反映通路結構單一。',
+      '單一通路一旦受阻（平台政策調整、轉介來源枯竭），營收將無替代入口。',
+      '建議盤點現有通路的實際貢獻比例，並就成本最低的一條新通路先做小規模測試，再決定是否擴大。');
+  }
+  if(has(q17,['全部自己','都自己','全自製','沒有委外','無委外'])){
+    push('關鍵活動','【明確】','第 '+qno('q17')+' 題',
+      '所有作業均由內部承擔，未區分自營與委外。',
+      '人力與時間被非核心作業稀釋，難以在真正創造差異的環節投入資源。',
+      '建議以「是否影響客戶感受到的價值」為判準，將作業分為核心自營、可委外、可自動化三類，先處理最耗時且最不具差異性的一項。');
+  }
+  const gm=/毛利[^0-9]{0,8}(\d{1,2})(?:\s*[-–~～至]\s*(\d{1,2}))?/.exec(q20);
+  if(gm && parseInt(gm[1])<15){
+    const gtxt=gm[2]?`${gm[1]}–${gm[2]}%`:`${gm[1]}%`;
+    push('成本結構','【明確】','第 '+qno('q20')+' 題',
+      '毛利率約 '+gtxt+'，低於一般可負擔管銷與再投資的水準。',
+      '缺乏調價空間與投資餘裕，任何成本波動都會直接侵蝕獲利。',
+      '建議先做產品別毛利拆解，找出低毛利品項的實際占比；多數情況下問題集中在少數品項，而非全面性成本過高。');
+  }
+  const p19=pcts(q19);
+  if(p19.some(v=>v>=50)){
+    push('成本結構','【明確】','第 '+qno('q19')+' 題',
+      '單一成本項目占比達 '+Math.max(...p19)+'%。',
+      '成本結構高度集中，對該項目的價格波動極為敏感。',
+      '建議針對該項目建立價格追蹤機制，並評估替代規格、集中採購或製程改善的可行性與投資回收期。');
+  }
+  const dm=/(\d{2,3})\s*天/.exec(q14);
+  if(dm && parseInt(dm[1])>=90){
+    push('收入與好處','【明確】','第 '+qno('q14')+' 題',
+      '付款條件約 '+dm[1]+' 天。',
+      '帳期偏長將擴大營運資金缺口，成長愈快現金壓力愈大。',
+      '建議計算現金轉換週期，評估分期請款、預收訂金或縮短帳期換取價格讓步等方案。');
+  }
+  if(!q9.trim() || q9.trim().length<15){
+    push('價值主張','【推論】','第 '+qno('q9')+' 題',
+      '相對於替代方案的差異化理由描述不足。',
+      '若無法清楚說明「為什麼非你不可」，議價時容易被迫以價格競爭。',
+      '建議分別針對三種替代方案作答：找同業、客戶自己做、乾脆不做；能講出具體門檻（交期、設備投資、認證、規模）才算成立。');
+  }
+  const reN=lines('RE').length;
+  if(reN>0 && reN<=2 && !/[%％]/.test(q13)){
+    push('收入與好處','【推論】','第 '+qno('q13')+' 題',
+      '收費模式記載單一，且未提供各模式營收占比。',
+      '收益結構單一時，抗景氣波動能力較弱，也不易看出哪一塊真正賺錢。',
+      '建議先補齊各收費模式的營收占比；若確為單一模式，可評估加入維修保養、耗材、訂閱或技術服務等延伸收入。');
+  }
+  if(lines('CS').length<2){
+    push('目標客戶','【推論】','目標客戶格',
+      '客群描述少於兩群，未進行分層。',
+      '未分層的客群無法配置差異化的價值主張與通路資源。',
+      '建議至少拆出「貢獻最高」與「成長最快」兩群，並各自描述其決策角色與購買情境。');
+  }
+  return out;
+}
 /* =========================================================
    SVG 畫布
    ========================================================= */
@@ -571,7 +781,7 @@ function buildSVG(light){
     : { bg:'#14181E', sand:'#33301F', key:'#123E45', money:'#22371B',
         head:'#F0F0E6', title:'#D8D8C2', guide:'#8E8E76', body:'#DCE3D8', faint:'#5E5E4C', ink:'#A8A88E' };
 
-  const W=1600, H=990, M=52, R=20;
+  const W=1600, H=1070, M=52, R=20;
   const parts=[];
   parts.push(`<rect width="${W}" height="${H}" fill="${P.bg}"/>`);
 
@@ -587,44 +797,59 @@ function buildSVG(light){
   /* ---------- 版面座標 ---------- */
   const fx=M, fw=W-M*2, gapX=22, gapY=20, gapMid=32;
   const colW=(fw-gapX*4)/5;
-  const y0=138, topH=478, splitH=(topH-gapY)/2;
-  const botY=y0+topH+gapMid, botH=214;
+  const y0=138, topH=600, splitH=(topH-gapY)/2;
+  const botY=y0+topH+gapMid, botH=240;
   const halfW=(fw-gapX)/2;
 
   function card(b,x,y,w,h,wide){
     const g=[];
-    const fill=P[TONE[b.id]];
-    g.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${R}" ry="${R}" fill="${fill}"/>`);
+    g.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${R}" ry="${R}" fill="${P[TONE[b.id]]}"/>`);
 
-    /* 底層圖示浮水印 */
-    const isz=wide?58:52, sc=isz/24;
-    const ix=x+(wide?46:(w-isz)/2), iy=y+h-isz-18;
-    g.push(`<g transform="translate(${ix},${iy}) scale(${sc})" fill="none" stroke="${P.ink}" stroke-opacity="${light?0.3:0.38}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${ICONS[b.id]}</g>`);
+    /* 圖示浮水印：一律置於右下角，避免壓縮文字區 */
+    const isz=wide?54:44, sc=isz/24;
+    g.push(`<g transform="translate(${x+w-isz-20},${y+h-isz-16}) scale(${sc})" fill="none" stroke="${P.ink}" stroke-opacity="${light?0.28:0.36}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${ICONS[b.id]}</g>`);
 
-    /* 標題（置中，兩層） */
     const cx=x+w/2;
     g.push(`<text x="${cx}" y="${y+44}" text-anchor="middle" font-family="${CJK_FONT}" font-size="23" font-weight="700" fill="${P.title}">${b.name}</text>`);
     g.push(`<text x="${cx}" y="${y+68}" text-anchor="middle" font-family="${CJK_FONT}" font-size="13" fill="${P.guide}">${SUBS[b.id]}</text>`);
 
-    /* 內容 */
     const raw=(S.blocks[b.id]||'').split('\n').map(s=>s.trim()).filter(Boolean);
-    const pad=wide?118:22;
-    const cols=wide?2:1, colGap=26;
-    const cw=(w-pad-22-colGap*(cols-1))/cols;
-    const fs=14.5, lh=22, top=y+96, bottom=y+h-16;
-    let ci=0, ty=top, overflow=false;
-    for(const item of raw){
-      const ls=wrap(item,cw-18,fs);
-      if(ty+ls.length*lh>bottom){
-        if(ci<cols-1){ ci++; ty=top; } else { overflow=true; break; }
-      }
-      const cx0=x+pad+ci*(cw+colGap);
-      g.push(`<circle cx="${cx0+3}" cy="${ty-5}" r="2.4" fill="${P.ink}"/>`);
-      ls.forEach((l,i)=>{ g.push(`<text x="${cx0+14}" y="${ty+i*lh}" font-family="${CJK_FONT}" font-size="${fs}" fill="${P.body}">${esc(l)}</text>`); });
-      ty+=ls.length*lh+9;
+    if(!raw.length){
+      g.push(`<text x="${cx}" y="${y+104}" text-anchor="middle" font-family="${CJK_FONT}" font-size="13.5" fill="${P.guide}">（待補訪）</text>`);
+      return g.join('');
     }
-    if(overflow) g.push(`<text x="${x+pad}" y="${bottom}" font-family="${CJK_FONT}" font-size="12.5" fill="${P.guide}">…內容較長，完整版請見文字檔</text>`);
-    if(!raw.length) g.push(`<text x="${cx}" y="${top+8}" text-anchor="middle" font-family="${CJK_FONT}" font-size="13.5" fill="${P.guide}">（待補訪）</text>`);
+
+    const pad=22, cols=wide?2:1, colGap=26;
+    const cw=(w-pad*2-colGap*(cols-1))/cols;
+    const top=y+96, bottom=y+h-16;
+
+    /* 內容過多時逐級縮小字級，盡量避免截斷 */
+    function layout(fs,lh){
+      const out=[]; let ci=0, ty=top, over=false;
+      for(const item of raw){
+        const hd=/^【(.+)】$/.exec(item);
+        if(hd){
+          if(ty+lh+6>bottom){ if(ci<cols-1){ ci++; ty=top; } else { over=true; break; } }
+          const cx0=x+pad+ci*(cw+colGap);
+          out.push(`<text x="${cx0}" y="${ty+2}" font-family="${CJK_FONT}" font-size="${fs-0.5}" font-weight="700" fill="${P.title}">${esc(hd[1])}</text>`);
+          ty+=lh+5; continue;
+        }
+        const ls=wrap(item,cw-18,fs);
+        if(ty+ls.length*lh>bottom){
+          if(ci<cols-1){ ci++; ty=top; } else { over=true; break; }
+        }
+        const cx0=x+pad+ci*(cw+colGap);
+        out.push(`<circle cx="${cx0+3}" cy="${ty-5}" r="${fs>13?2.4:2}" fill="${P.ink}"/>`);
+        ls.forEach((l,i)=>{ out.push(`<text x="${cx0+14}" y="${ty+i*lh}" font-family="${CJK_FONT}" font-size="${fs}" fill="${P.body}">${esc(l)}</text>`); });
+        ty+=ls.length*lh+(fs>13?9:7);
+      }
+      return {out,over};
+    }
+    const SIZES=[[14.5,22],[13.5,20.5],[12.5,19]];
+    let r;
+    for(let i=0;i<SIZES.length;i++){ r=layout(SIZES[i][0],SIZES[i][1]); if(!r.over) break; }
+    g.push(r.out.join(''));
+    if(r.over) g.push(`<text x="${x+pad}" y="${bottom}" font-family="${CJK_FONT}" font-size="12" fill="${P.guide}">…內容較長，完整版請見文字檔</text>`);
     return g.join('');
   }
 
@@ -667,6 +892,19 @@ function toMD(){
     const ls=(S.blocks[b.id]||'').split('\n').map(s=>s.trim()).filter(Boolean);
     m+= ls.length? ls.map(l=>'- '+l).join('\n')+'\n\n' : '- （待補訪）\n\n';
   });
+  const av=advices();
+  m+=`---\n\n## 初步建議\n\n> 以下每一條均由填答中的具體字句或數字觸發，屬初步觀察而非診斷結論，須經顧問複核後方可納入正式報告。\n\n`;
+  if(!av.length) m+=`（填答內容未觸發任何建議規則）\n\n`;
+  av.forEach((a,i)=>{
+    m+=`### ${i+1}. ${a.area}　${a.tag}\n\n`;
+    m+=`| 項目 | 內容 |\n|---|---|\n| 觸發依據 | ${a.src} |\n| 觀察 | ${a.obs} |\n| 風險 | ${a.risk} |\n| 建議 | ${a.sug} |\n\n`;
+  });
+  const iss=qualityIssues();
+  if(iss.length){
+    m+=`---\n\n## 填答品質提醒\n\n| 項目 | 位置 | 建議處理 |\n|---|---|---|\n`;
+    iss.forEach(i=>{ m+=`| ${i.t} | ${i.d} | ${i.f} |\n`; });
+    m+=`\n`;
+  }
   m+=`---\n\n## 附錄：訪談原始紀錄\n\n`;
   Q.forEach((q,i)=>{ const t=txt(q.id); m+=`**Q${i+1}. ${q.title}**\n\n${t||'（未作答）'}\n\n`; });
   return m;
@@ -695,6 +933,9 @@ document.getElementById('btnToReview').onclick=()=>{ renderReview(); go(2); };
 document.getElementById('btnBackQ').onclick=()=>{ go(1); renderQ(); };
 document.getElementById('btnBuild').onclick=()=>{ paintCanvas(); go(3); };
 document.getElementById('btnBackR').onclick=()=>{ renderReview(); go(2); };
+document.getElementById('btnAdvice').onclick=()=>{ renderAdvice(); go(4); };
+document.getElementById('btnBackC').onclick=()=>{ paintCanvas(); go(3); };
+document.getElementById('btnMd2').onclick=()=>dl(new Blob([toMD()],{type:'text/markdown;charset=utf-8'}),fname('md'));
 document.getElementById('btnTheme').onclick=()=>{ S.light=!S.light; save(); paintCanvas(); };
 document.getElementById('btnSvg').onclick=()=>dl(new Blob([buildSVG(S.light)],{type:'image/svg+xml'}),fname('svg'));
 document.getElementById('btnMd').onclick=()=>dl(new Blob([toMD()],{type:'text/markdown;charset=utf-8'}),fname('md'));
@@ -703,7 +944,7 @@ document.getElementById('btnPng').onclick=()=>{
   const svg=buildSVG(S.light);
   const img=new Image();
   img.onload=()=>{
-    const c=document.createElement('canvas'); c.width=3200; c.height=1980;
+    const c=document.createElement('canvas'); c.width=3200; c.height=2140;
     const x=c.getContext('2d');
     x.fillStyle=S.light?'#FFFFFF':'#0B1524'; x.fillRect(0,0,c.width,c.height);
     x.drawImage(img,0,0,c.width,c.height);
